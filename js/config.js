@@ -23,6 +23,7 @@ window.GFB_CONFIG = {
   groqModel: 'whisper-large-v3',
   firebaseApiKey: '',
   firebaseProjectId: '',
+  backupId: 'gmadhanraj1111@gmail.com',   // filled in for the cloud backup login (can be changed on the phone)
   ownerNameTa: 'ஞானசேகரன்',
   ownerNameEn: 'Gnanasekaran'
 };

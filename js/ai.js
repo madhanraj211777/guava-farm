@@ -254,6 +254,7 @@
   function speak(text) {
     if (!text) return Promise.resolve();
     stopSpeaking();
+    if (GFB.Audio) GFB.Audio.unlock();
     var token = speakToken;
     return Promise.all([getVoiceOut(), voicesReady(), getKey(), getVoiceOn()]).then(function (r) {
       var mode = r[0], key = r[2], on = r[3] !== false;
@@ -284,6 +285,28 @@
    * so it is only the last choice after the phone voice and the Gemini voice.
    */
   var webAudio = null;
+  var WEB_TTS = [
+    function (q) { return 'https://translate.google.com/translate_tts?ie=UTF-8&tl=ta&client=tw-ob&q=' + encodeURIComponent(q); },
+    function (q) { return 'https://translate.googleapis.com/translate_tts?ie=UTF-8&tl=ta&client=gtx&q=' + encodeURIComponent(q); }
+  ];
+  var webPick = 0;
+  function playUrl(url, token) {
+    return new Promise(function (resolve, reject) {
+      if (token !== speakToken) { resolve(); return; }
+      var a = new Audio();
+      a.referrerPolicy = 'no-referrer';         // Google refuses some requests that say which site they came from
+      a.preload = 'auto';
+      webAudio = a;
+      var started = false;
+      var t = setTimeout(function () { if (!started) reject(new Error('Web voice too slow')); }, 9000);
+      a.onplaying = function () { started = true; clearTimeout(t); t = setTimeout(resolve, 25000); };
+      a.onended = function () { clearTimeout(t); resolve(); };
+      a.onerror = function () { clearTimeout(t); reject(new Error('Web voice failed')); };
+      a.src = url;
+      var p = a.play();
+      if (p && p.catch) p.catch(function (e) { clearTimeout(t); reject(e); });
+    });
+  }
   function speakWeb(text, token) {
     if (navigator.onLine === false) return Promise.reject(new Error('offline'));
     var parts = [];
@@ -294,13 +317,10 @@
     return parts.reduce(function (chain, p) {
       return chain.then(function () {
         if (token !== speakToken) return;
-        return new Promise(function (resolve, reject) {
-          var a = new Audio('https://translate.google.com/translate_tts?ie=UTF-8&tl=ta&client=tw-ob&q=' + encodeURIComponent(p));
-          webAudio = a;
-          var t = setTimeout(function () { reject(new Error('Web voice too slow')); }, 12000);
-          a.onended = function () { clearTimeout(t); resolve(); };
-          a.onerror = function () { clearTimeout(t); reject(new Error('Web voice failed')); };
-          a.play().then(function () { clearTimeout(t); t = setTimeout(function () { resolve(); }, 20000); }, function (e) { clearTimeout(t); reject(e); });
+        return playUrl(WEB_TTS[webPick](p), token).catch(function (e) {      // first address failed: try the other one
+          if (token !== speakToken) return;
+          webPick = (webPick + 1) % WEB_TTS.length;
+          return playUrl(WEB_TTS[webPick](p), token).catch(function () { throw e; });
         });
       });
     }, Promise.resolve());
@@ -385,6 +405,13 @@
   GFB.AI = {
     understand: understand, understandAudio: understandAudio, synthesize: synthesize, testKey: testKey, builtInKey: builtInKey, getKey: getKey, setKey: setKey, getModel: getModel, setModel: setModel, DEFAULT_MODEL: DEFAULT_MODEL,
     canListen: canListen, listen: listen, canSpeak: canSpeak, hasTamilVoice: hasTamilVoice, speak: speak, speakPhone: speakPhone, stopSpeaking: stopSpeaking, speakerInfo: speakerInfo,
-    earsMode: earsMode, getVoiceOn: getVoiceOn, setVoiceOn: setVoiceOn, transcribeGroq: transcribeGroq, groqKey: groqKey, loadGroqKey: loadGroqKey, setGroqKey: setGroqKey, speakWeb: function (t) { stopSpeaking(); return speakWeb(t, speakToken); }, getEarsLang: getEarsLang, setEarsLang: setEarsLang, getVoiceOut: getVoiceOut, getVoiceIn: getVoiceIn, setVoiceOut: setVoiceOut, setVoiceIn: setVoiceIn
+    earsMode: earsMode, getVoiceOn: getVoiceOn, setVoiceOn: setVoiceOn, transcribeGroq: transcribeGroq, groqKey: groqKey, loadGroqKey: loadGroqKey, setGroqKey: setGroqKey, speakWeb: function (t) { stopSpeaking(); return speakWeb(t, speakToken); },
+    testVoice: function (which, t) {         // for BACKUP & MORE → voice test: one engine at a time, with the real error
+      stopSpeaking(); if (GFB.Audio) GFB.Audio.unlock();
+      var tok = speakToken;
+      if (which === 'phone') return voicesReady().then(function () { if (!voice) throw new Error('No Tamil voice installed on this phone'); return speakPhone(t); });
+      if (which === 'ai') return getKey().then(function (k) { if (!k) throw new Error('No Gemini key'); return speakAI(t, tok); });
+      return speakWeb(t, tok);
+    }, getEarsLang: getEarsLang, setEarsLang: setEarsLang, getVoiceOut: getVoiceOut, getVoiceIn: getVoiceIn, setVoiceOut: setVoiceOut, setVoiceIn: setVoiceIn
   };
 })();

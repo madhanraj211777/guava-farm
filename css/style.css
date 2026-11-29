@@ -1143,3 +1143,84 @@ body { color: #1b2a20; background: linear-gradient(180deg, #e8f6ea 0%, #f7fbf2 4
 }
 .job-btn.v2.new, .job-btn.v2.sale, .job-btn.v2.pay, .job-btn.v2.fix, .job-btn.v2.ask, .job-btn.v2.cust { border: 0; border-left: 8px solid var(--jc); }
 .st-chip { text-align: left; }
+
+/* =====================================================================
+   v8: typing box first, units, kg/money check, guava info, market prices, farm header
+   ===================================================================== */
+.app-header { border-bottom: 4px solid transparent; border-image: linear-gradient(90deg, #7cb342, #c62828, #fdd835, #43a047) 1; }
+.or-line { display: flex; align-items: center; gap: 10px; color: #5d6b62; font-weight: 700; font-size: .9rem; }
+.or-line::before, .or-line::after { content: ""; flex: 1; height: 2px; background: #dfe8e1; border-radius: 2px; }
+.or-line .bi { flex-direction: row; gap: 6px; }
+.type-lbl { display: flex; align-items: center; gap: 6px; font-weight: 700; color: #14602c; font-size: 1rem; }
+.type-lbl .bi { flex-direction: row; gap: 6px; flex-wrap: wrap; }
+.wiz-input.is-kg { border: 3px solid #c5e1a5; }
+.wiz-input.is-rs { border: 3px solid #90caf9; }
+.wiz-input.is-text { border: 3px solid #c8e6c9; }
+.wbox .unit.kg { display: flex; flex-direction: column; align-items: center; line-height: 1.1; color: #33691e; background: #f1f8e9; border-radius: 12px; padding: 6px 10px; }
+.wbox .unit.kg b { font-size: 1.1rem; } .wbox .unit.kg small { font-size: .7rem; }
+.wbox .unit.rsw { color: #0d47a1; background: #e3f2fd; border-radius: 12px; padding: 6px 10px; font-size: 1rem; }
+.is-rs .wbox .unit.rs { color: #0d47a1; }
+.wiz-mic .mic-btn.small { width: 112px; height: 112px; }
+.wiz-mic .mic-btn.small .mic-icon { font-size: 2.2rem; }
+.glow-hint { animation: hintGlow 1s ease-in-out 6; box-shadow: 0 0 0 4px #fdd835 !important; position: relative; z-index: 2; }
+@keyframes hintGlow { 0%, 100% { box-shadow: 0 0 0 4px #fdd835; } 50% { box-shadow: 0 0 0 10px rgba(253, 216, 53, .35); } }
+.coach-btn { min-height: 48px; }
+.unit-check { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
+.uc-big { font-size: 2.2rem; font-weight: 700; border-radius: 18px; padding: 6px 18px; }
+.uc-big.kg { background: #f1f8e9; color: #33691e; } .uc-big.rs { background: #e3f2fd; color: #0d47a1; }
+.choice-btn.swap { border: 2px dashed #ffb74d; background: #fffaf2; }
+
+/* voice test */
+.voice-test { display: flex; flex-direction: column; gap: 8px; border: 2px solid #c8e6c9; border-radius: 16px; padding: 10px; }
+.vt-results { display: flex; flex-direction: column; gap: 6px; }
+.vt-results .test-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.vt-results .bi { flex-direction: row; gap: 4px; display: inline-flex; }
+
+/* home tiles */
+.home-small.guava { background: linear-gradient(150deg, #f1f8e9, #dcedc8); color: #33691e; }
+.home-small.market { background: linear-gradient(150deg, #e3f2fd, #bbdefb); color: #0d47a1; }
+
+/* about guava */
+.info-hero { border-radius: 26px; overflow: hidden; background: #fff; box-shadow: var(--shadow2); }
+.info-hero img { display: block; width: 100%; height: 120px; object-fit: cover; }
+.ih-text { padding: 10px 14px; }
+.ih-ta { font-size: 1.35rem; font-weight: 700; color: #14602c; }
+.ih-en { font-size: .85rem; color: #5d6b62; }
+.info-card { background: #fff; border-radius: 22px; box-shadow: var(--shadow2); padding: 4px 14px; border-left: 8px solid #66bb6a; animation: fadeUp .35s ease-out both; }
+.info-card.c-orange { border-left-color: #fb8c00; } .info-card.c-red { border-left-color: #e53935; } .info-card.c-white { border-left-color: #9ccc65; }
+.info-card.c-brown { border-left-color: #8d6e63; } .info-card.c-blue { border-left-color: #1e88e5; } .info-card.c-purple { border-left-color: #8e24aa; }
+.info-card > summary { list-style: none; display: flex; align-items: center; gap: 10px; padding: 10px 0; cursor: pointer; min-height: 60px; }
+.info-card > summary::-webkit-details-marker { display: none; }
+.ic-icon { font-size: 1.8rem; flex: none; }
+.ic-title { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.ic-title b { font-size: 1.1rem; color: #1b2a20; }
+.ic-title small { color: #5d6b62; font-size: .8rem; }
+.ic-open { font-size: 1.3rem; color: #9e9e9e; transition: transform .2s; }
+.info-card[open] .ic-open { transform: rotate(180deg); }
+.info-body { font-size: 1.05rem; line-height: 1.75; color: #1b2a20; padding-bottom: 6px; }
+.info-body p { margin: 6px 0 10px; }
+.info-body ul { margin: 4px 0 10px; padding-left: 1.2rem; }
+.info-body li { margin-bottom: 8px; }
+.info-card .btn { margin-bottom: 10px; }
+
+/* market */
+.market-head { display: flex; align-items: center; gap: 12px; background: #fff; border-radius: 22px; padding: 12px 14px; box-shadow: var(--shadow2); }
+.mh-icon { font-size: 2.2rem; }
+.mh-ta { font-size: 1.3rem; font-weight: 700; color: #0d47a1; }
+.mh-en { font-size: .85rem; color: #5d6b62; }
+.my-rate { display: flex; flex-direction: column; gap: 8px; }
+.my-rates { display: flex; gap: 8px; flex-wrap: wrap; }
+.my-rates .hb-rate { font-size: 1.05rem; padding: 6px 12px; }
+.my-rates .bi { flex-direction: row; display: inline-flex; }
+.mkt-card { background: #fff; border-radius: 20px; padding: 12px 14px; box-shadow: var(--shadow2); border: 2px solid transparent; }
+.mkt-card.near { border-color: #a5d6a7; }
+.mk-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.mk-dist { font-size: 1.15rem; color: #1b2a20; }
+.mk-market { color: #5d6b62; font-size: .85rem; overflow-wrap: anywhere; }
+.mk-prices { display: grid; grid-template-columns: 1fr 1.3fr 1fr; gap: 6px; margin: 8px 0 4px; }
+.mk-p { display: flex; flex-direction: column; align-items: center; background: #f7faf7; border-radius: 14px; padding: 6px 4px; text-align: center; }
+.mk-p .bi { align-items: center; font-size: .75rem; color: #5d6b62; }
+.mk-p b { font-size: 1.1rem; }
+.mk-p.main { background: #e8f5e9; } .mk-p.main b { font-size: 1.45rem; color: #1b5e20; }
+.mk-p > small { font-size: .7rem; color: #5d6b62; }
+.mk-foot { font-size: .75rem; color: #78909c; }

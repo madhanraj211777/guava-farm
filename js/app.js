@@ -23,7 +23,9 @@
     notebook: ['Daily Notebook', 'தினசரி கணக்கு'],
     reports: ['Reports', 'அறிக்கைகள்'],
     chat: ['Help & Ask', 'உதவி & கேள்வி'],
-    help: ['How to use', 'எப்படி பயன்படுத்துவது']
+    help: ['How to use', 'எப்படி பயன்படுத்துவது'],
+    guava: ['About guava', 'கொய்யா பற்றி'],
+    market: ['Market price', 'சந்தை விலை']
   };
   var DO_TITLES = { sale: ['Guava sold', 'கொய்யா கொடுத்தேன்'], pay: ['Money received', 'பணம் வாங்கினேன்'], fix: ['Correct a mistake', 'தவறு திருத்து'],
     ask: ['Ask', 'கேள்வி கேள்'], new: ['New person', 'புதிய ஆள்'] };
@@ -58,6 +60,8 @@
       case 'do': return 'home';
       case 'help': return route.id ? 'help' : 'home';
       case 'chat': return 'home';
+      case 'market': return 'home';
+      case 'guava': return 'home';
       case 'pending': case 'notebook': case 'reports': return 'settings';
       default: return 'home';
     }
@@ -168,6 +172,8 @@
       case 'do': fn = GFB.Wizard.view; break;
       case 'chat': fn = GFB.Chat.view; break;
       case 'help': fn = GFB.Help.view; break;
+      case 'guava': fn = GFB.Guava.viewInfo; break;
+      case 'market': fn = GFB.Guava.viewMarket; break;
       case 'rates': fn = GFB.Prices.view; break;
       case 'settings': fn = GFB.Settings.view; break;
       case 'pending': fn = GFB.Pending.view; break;

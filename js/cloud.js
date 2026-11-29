@@ -54,7 +54,7 @@
     return post(url, { email: email, password: String(pin), returnSecureToken: true }).then(function (j) {
       token = j.idToken; tokenUntil = Date.now() + (parseInt(j.expiresIn, 10) || 3600) * 1000 - 60000;
       var a = { id: String(id).trim(), email: email, uid: j.localId, refreshToken: j.refreshToken, since: Date.now() };
-      return saveAuth(a).then(function () { return a; });
+      return saveAuth(a).then(function () { registerDaily(); return a; });
     });
   }
   function signOut() { token = null; return DB.setSetting('cloudAuth', null); }
@@ -177,8 +177,21 @@
 
   var timer = null;
   function quietBackup() { if (navigator.onLine === false) return; getAuth().then(function (a) { if (a) backupNow(false).catch(function () {}); }); }
+  /** Ask Chrome to run the cloud backup about once a day in the background (installed app only). */
+  function registerDaily() {
+    if (!('serviceWorker' in navigator)) return;
+    navigator.serviceWorker.ready.then(function (reg) {
+      if (!reg.periodicSync) return;
+      var q = navigator.permissions && navigator.permissions.query ? navigator.permissions.query({ name: 'periodic-background-sync' }) : Promise.resolve({ state: 'granted' });
+      return q.then(function (st) {
+        GFB.Cloud.dailyState = st.state;
+        if (st.state === 'granted') return reg.periodicSync.register('gfb-cloud-backup', { minInterval: 12 * 3600 * 1000 });
+      });
+    }).catch(function () {});
+  }
   function start() {
     if (!ready() || timer) return;
+    getAuth().then(function (a) { if (a) registerDaily(); });
     setTimeout(quietBackup, 8000);
     timer = setInterval(quietBackup, CHECK_MS);
     document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') quietBackup(); });

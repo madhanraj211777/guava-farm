@@ -158,10 +158,25 @@
   var playing = null;
   A.stop = function () { if (playing) { try { playing.stop(); } catch (e) { /* ignore */ } playing = null; } };
   /** Play 16-bit PCM. Resolves when finished. */
+  /** Wake the sound engine (Chrome keeps it asleep until he taps). Rejects if it stays asleep. */
+  A.awake = function () {
+    var c = audioCtx();
+    if (!c) return Promise.reject(new Error('No sound'));
+    if (c.state === 'running') return Promise.resolve(c);
+    return Promise.race([c.resume().then(function () { return c; }), new Promise(function (r) { setTimeout(r, 700); })]).then(function () {
+      if (c.state !== 'running') { var e = new Error('Sound is asleep - tap the screen once'); e.code = 'asleep'; throw e; }
+      return c;
+    });
+  };
+  // the first touch anywhere wakes the sound engine (so the voice can play later)
+  if (root.document) ['pointerdown', 'touchend', 'keydown'].forEach(function (ev) { root.document.addEventListener(ev, function () { A.unlock(); }, { passive: true }); });
+
   A.playPcm = function (pcm, rate) {
     var c = audioCtx();
     if (!c || !pcm || !pcm.length) return Promise.resolve();
-    A.unlock();
+    return A.awake().then(function () { return playNow(c, pcm, rate); });
+  };
+  function playNow(c, pcm, rate) {
     var buf = c.createBuffer(1, pcm.length, rate), ch = buf.getChannelData(0);
     for (var i = 0; i < pcm.length; i++) ch[i] = pcm[i] / 32768;
     return new Promise(function (resolve) {
@@ -171,7 +186,7 @@
       A.stop(); playing = s; s.start();
       setTimeout(resolve, buf.duration * 1000 + 1500);     // safety net
     });
-  };
+  }
 
   // Remembered sentences (fixed questions are fetched once, then reused offline and for free)
   var mem = {};

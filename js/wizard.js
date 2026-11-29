@@ -282,7 +282,22 @@
       if (v === null) return true;               // the step handled it itself
       var err = checkNumber(v);
       if (err) { notUnderstood(err); return true; }
-      step.set(v); return true;
+      unitCheck(step, v); return true;
+    }
+    /**
+     * KG and money mixed up? 500 "kg" of guava is very unusual (that is money), ₹10 is very little (that is kg).
+     * Ask once, in plain words, before going on.
+     */
+    function unitCheck(s, v) {
+      var odd = s.unit === 'kg' ? v > 150 : s.unit === 'rs' ? (v > 0 && v < 30) : false;
+      if (!odd) { s.set(v); return; }
+      var ta = s.unit === 'kg' ? v + ' கிலோவா? இது பணம் இல்லையே? சரியா பாருங்க.' : v + ' ரூபாய் தானா? இது கிலோ இல்லையே? சரியா பாருங்க.';
+      if (voiceOn) speakNow(ta);
+      UI.confirm({ title: s.unit === 'kg' ? bi('Is this KG?', v + ' கிலோவா?') : bi('Is this money?', '₹' + v + ' பணமா?'),
+        body: h('div', { class: 'unit-check' }, h('div', { class: 'uc-big ' + (s.unit === 'kg' ? 'kg' : 'rs') }, s.unit === 'kg' ? v + ' கிலோ' : '₹' + v),
+          h('p', { class: 'lead' }, bi(s.unit === 'kg' ? 'That is a lot of guava. Is it really KG, not money?' : 'That is very little money. Is it really money, not KG?', ta))),
+        noLabel: bi('NO, CHANGE IT', 'இல்லை, மாத்து'), yesLabel: s.unit === 'kg' ? bi('YES, ' + v + ' KG', 'ஆமா, ' + v + ' கிலோ') : bi('YES, ₹' + v, 'ஆமா, ₹' + v) })
+        .then(function (ok) { if (ok) s.set(v); else { render(); var i = box.querySelector('#w-input'); if (i) { i.value = ''; i.focus(); } } });
     }
     function checkNumber(v) {
       if (typeof v !== 'number' || !isFinite(v) || v < 0) return 'சரியான எண்ணை சொல்லுங்க.';
@@ -339,8 +354,15 @@
       el.q.insertBefore(el.helper, el.q.firstChild);
       box.appendChild(el.note);
       box.appendChild(el.q);
-      if (step.kind !== 'end') box.appendChild(micBar());
-      box.appendChild(bodyFor(step));
+      var typeFirst = step.kind === 'text' || step.kind === 'number' || step.kind === 'free';
+      if (typeFirst) {                       // the box to type in comes first, so he sees he can write; the mic is below
+        box.appendChild(bodyFor(step));
+        box.appendChild(h('div', { class: 'or-line' }, h('span', null, bi('or speak', 'அல்லது பேசுங்க'))));
+        box.appendChild(micBar());
+      } else {
+        if (step.kind !== 'end') box.appendChild(micBar());
+        box.appendChild(bodyFor(step));
+      }
     }
     function showBubbleNote(ta) {
       if (!el.note) return;
@@ -420,36 +442,17 @@
       if (k === 'free') return ['#w-free', 'என்ன வேணும்னு இங்கே எழுதுங்க அல்லது 🎤 தொட்டு சொல்லுங்க. இல்லைன்னா கீழே பேரை தொடுங்க.'];
       return ['#w-home', 'முடிஞ்சது! முகப்புக்கு போக இதை தொடுங்க.'];
     }
+    /** ❓ எப்படி?  - a small hint inside the page (no popup): the right button glows, the line is read aloud. */
     function coach() {
       stopListening(); AI.stopSpeaking(); speakTok++;
       var tip = coachTip(), target = box.querySelector(tip[0]) || box.querySelector('.wiz-body button, .wiz-body input');
-      var root = document.getElementById('modal-root');
-      var layer = h('div', { class: 'coach', id: 'coach' });
-      var ring = h('div', { class: 'coach-ring' }), finger = h('div', { class: 'coach-finger' }, '👆');
-      var bubble = h('div', { class: 'coach-bubble' }, h('div', { class: 'cb-ta', lang: 'ta' }, tip[1]),
-        h('button', { type: 'button', class: 'btn btn-primary btn-big btn-block', id: 'coach-ok', onclick: close }, '👍 ', bi('OK, GOT IT', 'சரி, புரிஞ்சது')));
-      layer.appendChild(ring); layer.appendChild(finger); layer.appendChild(bubble);
-      layer.addEventListener('click', function (e) { if (e.target === layer) close(); });
-      function close() { AI.stopSpeaking(); if (layer.parentNode) layer.parentNode.removeChild(layer); }
-      function place() {
-        if (!target) { ring.hidden = true; finger.hidden = true; return; }
-        var r = target.getBoundingClientRect();
-        ring.style.top = (r.top - 8) + 'px'; ring.style.left = (r.left - 8) + 'px'; ring.style.width = (r.width + 16) + 'px'; ring.style.height = (r.height + 16) + 'px';
-        finger.style.top = (r.top + r.height * 0.55) + 'px'; finger.style.left = Math.min(window.innerWidth - 56, r.left + r.width * 0.6) + 'px';
-        bubble.classList.toggle('top', r.top > window.innerHeight * 0.55);
+      showBubbleNote('💡 ' + tip[1]);
+      if (target) {
+        target.classList.add('glow-hint');
+        target.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        setTimeout(function () { target.classList.remove('glow-hint'); }, 6000);
       }
-      if (target) target.scrollIntoView({ block: 'center' });
-      root.appendChild(layer);
-      setTimeout(place, 250);
       if (voiceOn) speakNow(tip[1]);
-    }
-    function autoCoach() {
-      var key = 'coachSeen:' + flowName;
-      GFB.DB.getSetting(key, 0).then(function (n) {
-        if (gone || n >= 1) return;
-        GFB.DB.setSetting(key, n + 1);
-        setTimeout(function () { if (!gone) coach(); }, 900);
-      });
     }
 
     /** Who it is + balance with the small ✏ pen (tap = correct the balance). */
@@ -611,11 +614,15 @@
           if (!v) { err.hidden = false; GFB.clear(err); err.appendChild(document.createTextNode('⚠ எழுதுங்க / Please type')); return; }
         }
         stopListening(); AI.stopSpeaking(); speakTok++;
-        s.set(v);
+        if (s.kind === 'number') unitCheck(s, v); else s.set(v);
       }
       inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') next(); });
-      var wrap = h('div', { class: 'card wiz-input' });
-      wrap.appendChild(h('div', { class: 'wbox' }, s.unit === 'rs' ? h('span', { class: 'unit rs' }, '₹') : null, inp, s.unit === 'kg' ? h('span', { class: 'unit' }, 'KG') : null));
+      var wrap = h('div', { class: 'card wiz-input ' + (s.unit === 'kg' ? 'is-kg' : s.unit === 'rs' ? 'is-rs' : 'is-text') });
+      wrap.appendChild(h('label', { class: 'type-lbl', for: 'w-input' }, '⌨ ',
+        s.unit === 'kg' ? bi('Type the KG here', 'கிலோ இங்கே எழுதுங்க') : s.unit === 'rs' ? bi('Type the money (₹) here', 'பணம் (₹ ரூபாய்) இங்கே எழுதுங்க') : bi('Type here – Tamil or English', 'இங்கே எழுதுங்க – தமிழ் / English')));
+      wrap.appendChild(h('div', { class: 'wbox' }, s.unit === 'rs' ? h('span', { class: 'unit rs' }, '₹') : null, inp,
+        s.unit === 'kg' ? h('span', { class: 'unit kg' }, h('b', null, 'கிலோ'), h('small', null, 'KG')) : s.unit === 'rs' ? h('span', { class: 'unit rsw' }, h('b', null, 'ரூபாய்')) : null));
+      if (s.kind === 'text') wrap.appendChild(h('div', { class: 'hint small' }, bi('Tamil letters: on the keyboard tap 🌐 and choose தமிழ்', 'தமிழில் எழுத: கீபோர்டில் 🌐 தொட்டு "தமிழ்" தேர்வு செய்யுங்க')));
       if (s.quick) s.quick().forEach(function (q) { wrap.appendChild(h('button', { type: 'button', class: 'btn btn-ghost btn-big btn-block', id: q.id, onclick: act(q.go) }, q.label)); });
       if (s.allowZero) wrap.appendChild(h('button', { type: 'button', class: 'btn btn-ghost btn-big btn-block', id: 'w-zero', onclick: act(function () { s.set(0); }) }, '✖ ', s.zeroLabel ? bi(s.zeroLabel[0], s.zeroLabel[1]) : bi('NONE', 'இல்லை')));
       wrap.appendChild(err);
@@ -627,7 +634,8 @@
       inp.addEventListener('focus', function () { stopListening(); AI.stopSpeaking(); speakTok++; });
       function send() { var t = inp.value.trim(); if (!t) return; showHeard('⌨ ' + t); var r = s.free(t); Promise.resolve(r).then(function (ok) { if (ok === false) notUnderstood(); }); }
       inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') send(); });
-      var wrap = h('div', { class: 'card wiz-input' }, inp,
+      var wrap = h('div', { class: 'card wiz-input is-text' },
+        h('label', { class: 'type-lbl', for: 'w-free' }, '⌨ ', bi('Type here – Tamil or English', 'இங்கே எழுதுங்க – தமிழ் / English')), inp,
         h('button', { type: 'button', class: 'btn btn-primary btn-big btn-block', id: 'w-send', onclick: act(send) }, bi('SEND', 'அனுப்பு')));
       return wrap;
     }
@@ -1060,7 +1068,7 @@
     }
     function afterEntry() {
       var e = d.entry;
-      if (e.kind === 'payment') d.field = 'money';
+      if (e.kind === 'payment' && d.field && d.field !== 'money') d.field = 'money';
       if (d.field === 'money' && e.kind === 'sale' && !e.paid) d.field = null;
       if (!d.field) { show('pickField'); return true; }
       if (d.newValue === null || d.newValue === undefined) { show('newValue'); return true; }
@@ -1069,9 +1077,16 @@
     function fixFlow() {
       return {
         title: ['CORRECT A MISTAKE', 'தவறு திருத்து'], icon: '✏', order: ['tell', 'pickEntry', 'pickField', 'newValue', 'fixSummary', 'done'],
-        start: function () { return params.t ? 'tell' : d.customerId ? 'pickEntry' : 'tell'; },
+        start: function () { return params.t ? 'tell' : d.customerId ? 'pickEntry' : 'customer'; },
         steps: mergeAll([
-          customerSteps('யாருடைய கணக்கை திருத்தணும்? பேரை சொல்லுங்க, இல்லைன்னா தொடுங்க.', 'Whose account? Say the name, or tap it.', function () { routeFix(); }),
+          (function () {
+            var cs = customerSteps('யாருடைய கணக்கில் தவறு? பேரை தொடுங்க.', 'Whose account has the mistake? Tap the name.', function () { d.fDate = null; d.field = null; d.newValue = null; routeFix(); });
+            cs.customer.bottom = function () {
+              return h('button', { type: 'button', class: 'btn btn-ghost btn-big btn-block', id: 'w-say-fix', onclick: act(function () { show('tell'); }) },
+                '🗣 ', bi('Or say the whole mistake in one line', 'அல்லது தவறை ஒரே வரியில் சொல்லுங்க'));
+            };
+            return cs;
+          })(),
           {
             tell: { kind: 'free', placeholder: 'எ.கா. ராமு நவம்பர் 4 பணம் 400',
               say: function () { return { ta: 'என்ன தவறு? சொல்லுங்க. உதாரணமா: "ராமு நவம்பர் 4 பணம் 500 இல்ல 400". இல்லைன்னா கீழே பேரை தொடுங்க.', en: 'What is wrong? Say it, e.g. "Ramu, 4 November, money 500 not 400". Or tap the name below.' }; },
@@ -1101,6 +1116,12 @@
                   o.push({ key: 'white', label: [h('span', { class: 'dot white' }), bi('WHITE KG', 'வெள்ளை கிலோ'), ' (' + (gramsOf(e, 'white') ? Core.formatKg(gramsOf(e, 'white')) + ' KG' : '—') + ')'], words: ['வெள்ளை', 'white'], go: function () { d.field = 'white'; show('newValue'); } });
                   if (e.paid) o.push({ key: 'money', label: ['💰 ', bi('MONEY ' + money(e.paid), 'பணம் ' + money(e.paid))], words: ['பணம்', 'காசு', 'ரூபாய்', 'money'], go: function () { d.field = 'money'; show('newValue'); } });
                 }
+                // the common slip: money typed as KG, or KG typed as money
+                if (e.kind === 'payment') o.push({ key: 'money', label: ['💰 ', bi('MONEY AMOUNT ' + money(e.amount), 'பணம் தொகை ' + money(e.amount))], words: ['பணம்', 'காசு', 'ரூபாய்', 'தொகை', 'money', 'amount'], go: function () { d.field = 'money'; show('newValue'); } });
+                if (e.kind === 'sale' && e.items.length === 1) o.push({ key: 'toMoney', cls: 'swap', label: ['🔁 ', bi('I TYPED MONEY AS KG – it was ₹' + Core.formatKg(e.items[0].weightGrams), 'கிலோ இல்ல, அது பணம் (₹' + Core.formatKg(e.items[0].weightGrams) + ')')],
+                  words: ['பணம் தான்', 'அது பணம்', 'கிலோ இல்ல'], go: function () { show('swapToMoney'); } });
+                if (e.kind === 'payment') o.push({ key: 'toKg', cls: 'swap', label: ['🔁 ', bi('I TYPED KG AS MONEY – it was ' + (e.amount / 100) + ' KG', 'பணம் இல்ல, அது கிலோ (' + (e.amount / 100) + ' கிலோ)')],
+                  words: ['கிலோ தான்', 'அது கிலோ', 'பணம் இல்ல'], go: function () { show('swapType'); } });
                 o.push({ key: 'cancel', cls: 'danger', label: ['❌ ', bi('CANCEL THIS WHOLE ENTRY', 'இந்த பதிவை முழுசா ரத்து செய்')], words: ['ரத்து', 'நீக்கு', 'அழி', 'cancel', 'delete'], go: function () { d.cancelIt = true; show('cancelConfirm'); } });
                 return o;
               } },
@@ -1133,6 +1154,44 @@
                 else if (d.field === 'money') p = GFB.Edit.updateSale(e.sale.id, { paid: Math.round(d.newValue * 100) });
                 else { var ch = {}; ch[d.field] = Math.round(d.newValue * 1000); p = GFB.Edit.updateSale(e.sale.id, ch); }
                 p.then(function () { return afterSave({ done: true }, function () { show('done'); }); }).catch(UI.errorToast);
+              },
+              no: function () { show('pickField'); } },
+            swapToMoney: { kind: 'summary', yesLabel: ['YES, MAKE IT MONEY', 'ஆமா, பணமா மாத்து'], noLabel: ['NO', 'வேண்டாம்'],
+              rows: function () {
+                var it = d.entry.items[0], amt = Math.round(it.weightGrams / 10);       // "500 kg" -> ₹500
+                var after = L().balance - (d.entry.total - d.entry.paid) - amt;
+                return [{ label: bi('Now written', 'இப்போ இருப்பது'), value: (it.type === 'red' ? 'சிவப்பு ' : 'வெள்ளை ') + Core.formatKg(it.weightGrams) + ' கிலோ = ' + money(it.totalPaise), cls: 'old-val' },
+                  { label: bi('Will be', 'இப்படி மாறும்'), value: 'பணம் வாங்கியது ' + money(amt), strong: true },
+                  { big: true, label: after < 0 ? bi('ADVANCE AFTER', 'மாத்தின பிறகு முன்பணம்') : bi('BALANCE AFTER', 'மாத்தின பிறகு பாக்கி'), value: money(Math.abs(after)), cls: after < 0 ? 'adv' : after === 0 ? 'zero' : 'owe' }];
+              },
+              say: function () { var it = d.entry.items[0]; return { ta: Core.formatKg(it.weightGrams) + ' கிலோ கொய்யாவை நீக்கி, ' + Core.formatKg(it.weightGrams) + ' ரூபாய் பணம் வாங்கினதா போடவா?', en: 'Change it to money received?' }; },
+              yes: function () {
+                var e = d.entry, amt = Math.round(e.items[0].weightGrams / 10);
+                GFB.Edit.cancelEntry('sale', e.id).then(function () {
+                  return GFB.Flow.saveEntry({ customerId: d.customerId, date: e.sale.date, lines: [], receivedPaise: amt + (e.paid || 0), via: 'fix' });
+                }).then(function () { return afterSave({ done: true }, function () { show('done'); }); }).catch(UI.errorToast);
+              },
+              no: function () { show('pickField'); } },
+            swapType: { kind: 'choices',
+              say: function () { return { ta: (d.entry.amount / 100) + ' கிலோ. சிவப்பு கொய்யாவா, வெள்ளை கொய்யாவா?', en: 'Red guava or white guava?' }; },
+              options: function () {
+                return [{ key: 'red', label: [h('span', { class: 'dot red' }), bi('RED GUAVA', 'சிவப்பு கொய்யா')], words: ['சிவப்பு', 'செவப்பு', 'red'], go: function () { d.swapType = 'red'; show('swapToKg'); } },
+                  { key: 'white', label: [h('span', { class: 'dot white' }), bi('WHITE GUAVA', 'வெள்ளை கொய்யா')], words: ['வெள்ளை', 'white'], go: function () { d.swapType = 'white'; show('swapToKg'); } }];
+              } },
+            swapToKg: { kind: 'summary', yesLabel: ['YES, MAKE IT KG', 'ஆமா, கிலோவா மாத்து'], noLabel: ['NO', 'வேண்டாம்'],
+              rows: function () {
+                var e = d.entry, g = e.amount * 10, price = Core.priceAt(ctx.priceHistory, d.swapType, e.payment.date), tot = Core.itemTotal(g, price);
+                var after = L().balance + e.amount + tot;
+                return [{ label: bi('Now written', 'இப்போ இருப்பது'), value: 'பணம் ' + money(e.amount), cls: 'old-val' },
+                  { label: bi('Will be', 'இப்படி மாறும்'), value: (d.swapType === 'red' ? 'சிவப்பு ' : 'வெள்ளை ') + Core.formatKg(g) + ' கிலோ × ' + money(price) + ' = ' + money(tot), strong: true },
+                  { big: true, label: after < 0 ? bi('ADVANCE AFTER', 'மாத்தின பிறகு முன்பணம்') : bi('BALANCE AFTER', 'மாத்தின பிறகு பாக்கி'), value: money(Math.abs(after)), cls: after < 0 ? 'adv' : after === 0 ? 'zero' : 'owe' }];
+              },
+              say: function () { var e = d.entry; return { ta: (e.amount / 100) + ' ரூபாய் பணத்தை நீக்கி, ' + (d.swapType === 'red' ? 'சிவப்பு ' : 'வெள்ளை ') + (e.amount / 100) + ' கிலோ கொய்யா கொடுத்ததா போடவா?', en: 'Change it to guava KG?' }; },
+              yes: function () {
+                var e = d.entry, g = e.amount * 10, price = Core.priceAt(ctx.priceHistory, d.swapType, e.payment.date);
+                GFB.Edit.cancelEntry('payment', e.id).then(function () {
+                  return GFB.Flow.saveEntry({ customerId: d.customerId, date: e.payment.date, lines: [{ type: d.swapType, weightGrams: g, pricePaise: price }], receivedPaise: 0, via: 'fix' });
+                }).then(function () { return afterSave({ done: true }, function () { show('done'); }); }).catch(UI.errorToast);
               },
               no: function () { show('pickField'); } },
             cancelConfirm: { kind: 'yesno', yesLabel: ['YES, CANCEL IT', 'ஆமா, ரத்து செய்'], noLabel: ['NO', 'வேண்டாம்'],
@@ -1226,7 +1285,6 @@
       GFB.guard = { dirty: function () { return !saved && !!(d.red || d.white || d.amount || d.name || d.newValue); },
         message: bi('This is not saved yet.', 'இது இன்னும் சேமிக்கப்படவில்லை.') };
       show(FLOWS[flowName].start());
-      autoCoach();
       if (flowName === 'fix' && params.t) setTimeout(function () { showHeard(params.t); analyzeFix(params.t); }, 50);
     });
   }

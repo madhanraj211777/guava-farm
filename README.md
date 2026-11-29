@@ -160,6 +160,18 @@ Each person/phone ID has its own private copy (the rules allow only the logged-i
 Order: the phone's own Tamil voice (free, offline) → Gemini voice (if the key's free plan allows it) → Google Translate's Tamil voice (unofficial; may stop one day) → silent (text stays on screen, and home shows "🔇 தமிழ் குரல் இல்லை").
 Best fix: Android **Settings → System → Languages → Text-to-speech → Speech Services by Google → ⚙ → Install voice data → Tamil (India)**, then close and reopen the app.
 
+
+## 6e. New in v4.1
+* **No popup.** ❓ எப்படி? shows a one-line hint inside the page and makes the right button glow.
+* **Typing box first** on name / number steps ("⌨ இங்கே எழுதுங்க – தமிழ் / English"), the mic below it. Units are shown in big words: **கிலோ** or **₹ ரூபாய்**.
+* **KG / money mix-up check:** more than 150 kg, or less than ₹30, asks once "500 கிலோவா? இது பணம் இல்லையே?".
+* **தவறு திருத்து is simpler:** name list → the entry → what to change. New: **🔁 "கிலோ இல்ல, அது பணம்"** (a sale of 500 kg becomes ₹500 money received) and **🔁 "பணம் இல்ல, அது கிலோ"** (a ₹20 payment becomes 20 kg red / white at that day's rate).
+* **Voice:** the sound engine is woken on the first tap (before, Gemini's voice could play into a sleeping engine = silence). The page sends no "referrer", which Google's free Tamil voice needs. BACKUP & MORE → Voice assistant → **🔊 Voice test** tries the phone / Google / Gemini voice one by one, shows the exact error, and lets you pick the one you heard.
+* **Share backup:** the file is packed before the tap (Chrome refused the share = "permission error"). If sharing is still refused, the file is saved in Downloads with directions to send it by WhatsApp.
+* **Night backup:** with ☁ cloud backup connected and the app installed, Chrome may also run the backup in the background about once a day (Periodic Background Sync). It always backs up while the app is open.
+* **🌳 கொய்யா பற்றி:** benefits, red / white guava and varieties, growing, pruning and seasons, manure, pests, leaf uses, harvest and selling – each with 🔊 read aloud.
+* **📈 சந்தை விலை:** today's guava prices per kg in mandis (Tamil Nadu or all India; his own area first) from the free Government Agmarknet data at api.data.gov.in. Saved for offline. The data does not split red / white. A built-in public sample key is used; for more rows get a free key at data.gov.in and set `dataGovKey` in `js/config.js`.
+
 ## 7. Demo mode
 *BACKUP & MORE → Load Demo Data* adds 5 sample customers ("… (demo)") with sales and payments so you can practise. *Remove Demo Data* deletes **only** the demo records – your real customers and transactions stay untouched. Do this before real use.
 
@@ -194,6 +206,7 @@ js/prices.js      TODAY'S GUAVA RATE
 js/notebook.js reports.js pending.js   extra screens under BACKUP & MORE
 js/backup.js          JSON backup/restore, CSV
 js/cloud.js           ☁ automatic cloud backup (Firebase Auth + Firestore REST, ID + PIN)
+js/guava.js           🌳 about guava (Tamil) + 📈 market prices (data.gov.in)
 js/demo.js settings.js language.js ui.js app.js
 tools/                serve.js, stamp-version.js, make-icons.js
 tests/core.test.js    accounting unit tests

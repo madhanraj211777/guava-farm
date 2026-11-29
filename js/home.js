@@ -67,6 +67,9 @@
       h('div', { class: 'home-row' },
         h('button', { type: 'button', class: 'home-small', id: 'btn-todays-rate', onclick: function () { GFB.go('rates'); } }, h('span', { class: 'hs-icon' }, '🏷'), bi("TODAY'S RATE", 'இன்றைய விலை'), rateLine),
         h('button', { type: 'button', class: 'home-small help', id: 'btn-help', onclick: function () { GFB.go('help'); } }, h('span', { class: 'hs-icon' }, '📺'), bi('HOW TO USE', 'எப்படி பயன்படுத்துவது?'))),
+      h('div', { class: 'home-row' },
+        h('button', { type: 'button', class: 'home-small guava', id: 'btn-guava', onclick: function () { GFB.go('guava'); } }, h('span', { class: 'hs-icon' }, '🌳'), bi('ABOUT GUAVA', 'கொய்யா பற்றி')),
+        h('button', { type: 'button', class: 'home-small market', id: 'btn-market', onclick: function () { GFB.go('market'); } }, h('span', { class: 'hs-icon' }, '📈'), bi('MARKET PRICE', 'சந்தை விலை'))),
       h('button', { type: 'button', class: 'home-small wide log', id: 'btn-today-log', onclick: function () { GFB.go('notebook'); } }, h('span', { class: 'hs-icon' }, '📒'), bi("TODAY'S LOG – who bought, who paid", 'இன்றைய பதிவு – யார் வாங்கினாங்க, யார் கொடுத்தாங்க')),
       h('button', { type: 'button', class: 'btn btn-ghost btn-big btn-block', id: 'btn-more', onclick: function () { GFB.go('settings'); } },
         '💾 ', bi('BACKUP & MORE', 'காப்புப் பிரதி & மற்றவை'))));

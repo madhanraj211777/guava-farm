@@ -111,12 +111,43 @@
         [['auto', bi('AUTO (GROQ)', 'தானாக (Groq)')], ['ai', bi('GEMINI EARS', 'Gemini காது')], ['phone', bi('PHONE', 'போன்')]]),
       modeRow(bi('Spoken language', 'பேச்சு மொழி'), AI.getEarsLang, AI.setEarsLang,
         [['ta', bi('TAMIL (+ English mixed)', 'தமிழ் (+ English கலந்து)')], ['auto', bi('ANY – app decides', 'எதுவானாலும் – தானா')], ['en', bi('ENGLISH', 'English')]]),
+      voiceTest(),
       h('div', { class: 'lbl' }, '🔧 ', bi('Test on this phone', 'இந்த போனில் சோதனை')),
       h('div', { class: 'test-btns' },
         h('button', { type: 'button', class: 'btn btn-ghost', id: 'test-speaker', onclick: speaker }, '🔊 ', bi('SPEAKER', 'பேச்சு')),
         h('button', { type: 'button', class: 'btn btn-ghost', id: 'test-mic', onclick: mic }, '🎤 ', bi('MICROPHONE', 'மைக்')),
         h('button', { type: 'button', class: 'btn btn-ghost', id: 'test-ai', onclick: ai }, '🤖 ', bi('AI', 'AI'))),
       out);
+  }
+
+  /** 🔊 Which Tamil voice works on THIS phone? Try each one; the first that works can be chosen. */
+  function voiceTest() {
+    var AI = GFB.AI, res = h('div', { class: 'vt-results', id: 'voice-test-results' });
+    var SAY = 'வணக்கம். இது கொய்யா தோட்டம் ஆப்.';
+    function run(which, label, mode) {
+      var line = h('div', { class: 'test-line', 'data-voice': which }, '⏳ ', label, ' …');
+      res.insertBefore(line, res.firstChild);
+      AI.testVoice(which, SAY).then(function () {
+        GFB.clear(line); line.className = 'test-line ok';
+        line.appendChild(document.createTextNode('✅ ')); line.appendChild(label);
+        line.appendChild(h('span', null, ' – ', bi('did you hear it?', 'கேட்டதா?'), ' '));
+        line.appendChild(h('button', { type: 'button', class: 'btn btn-small btn-primary', onclick: function () {
+          AI.setVoiceOut(mode).then(function () { UI.toast(bi('This voice will be used', 'இந்த குரல் பயன்படும்')); });
+        } }, bi('USE THIS', 'இதை வை')));
+      }, function (e) {
+        GFB.clear(line); line.className = 'test-line bad';
+        line.appendChild(document.createTextNode('❌ ')); line.appendChild(label);
+        line.appendChild(document.createTextNode(' – ' + ((e && (e.ta || e.message)) || 'failed')));
+      });
+    }
+    return h('div', { class: 'voice-test' },
+      h('div', { class: 'lbl' }, '🔊 ', bi('Voice test – tap each, listen', 'குரல் சோதனை – ஒவ்வொன்றையும் தொட்டு கேளுங்க')),
+      h('div', { class: 'test-btns' },
+        h('button', { type: 'button', class: 'btn btn-ghost', id: 'vt-phone', onclick: function () { run('phone', bi('Phone voice', 'போன் குரல்'), 'phone'); } }, '📱 ', bi('PHONE', 'போன்')),
+        h('button', { type: 'button', class: 'btn btn-ghost', id: 'vt-web', onclick: function () { run('web', bi('Google voice', 'Google குரல்'), 'web'); } }, '🌐 ', bi('GOOGLE', 'Google')),
+        h('button', { type: 'button', class: 'btn btn-ghost', id: 'vt-ai', onclick: function () { run('ai', bi('Gemini voice', 'Gemini குரல்'), 'ai'); } }, '🤖 ', bi('GEMINI', 'Gemini'))),
+      h('div', { class: 'hint small' }, bi('Also check: phone volume is up (media volume), and the phone is not on silent.', 'போன் சத்தம் (Media volume) கூட்டி வைங்க. Silent-ல இல்லாம பாருங்க.')),
+      res);
   }
 
   /** Groq key (the "ears"): a key typed here replaces the built-in one, e.g. when it expired. */
@@ -154,7 +185,9 @@
       C.status().then(function (s) {
         if (s.auth) {
           card.appendChild(h('div', { class: 'backup-status ok', id: 'cloud-status' }, '✅ ', bi('Connected as ' + s.auth.id + '. Saves by itself when online.', s.auth.id + ' உடன் இணைந்துள்ளது. இணையம் இருக்கும்போது தானா சேமிக்கும்.'),
-            h('br'), bi('Last cloud copy', 'கடைசி மேக காப்பு'), ': ', h('b', { id: 'cloud-last' }, s.lastAt ? Core.formatDate(Core.localDate(s.lastAt)) + ' ' + Core.formatTime(s.lastAt) : '—')));
+            h('br'), bi('Last cloud copy', 'கடைசி மேக காப்பு'), ': ', h('b', { id: 'cloud-last' }, s.lastAt ? Core.formatDate(Core.localDate(s.lastAt)) + ' ' + Core.formatTime(s.lastAt) : '—'),
+            h('br'), h('small', null, bi('One full copy ("latest") is updated every time; one copy per day is kept for 60 days. Install the app on the home screen so Chrome can also save at night.',
+              'ஒவ்வொரு முறையும் ஒரே முழு காப்பு ("latest") புதுப்பிக்கப்படும்; தினம் ஒரு காப்பு 60 நாள் இருக்கும். இரவிலும் சேமிக்க ஆப்பை முகப்புத் திரையில் நிறுவுங்க.'))));
           card.appendChild(h('button', { type: 'button', class: 'btn btn-primary btn-big btn-block', id: 'cloud-now', onclick: function () {
             UI.toast(bi('Saving to the cloud…', 'மேகத்தில் சேமிக்கிறது…'));
             C.backupNow(true).then(function () { UI.toast(bi('Saved to the cloud ✔', 'மேகத்தில் சேமிக்கப்பட்டது ✔')); paint(); }, UI.errorToast);
@@ -166,7 +199,7 @@
           } }, bi('Disconnect', 'இணைப்பை நிறுத்து')));
           return;
         }
-        var idIn = h('input', { type: 'text', class: 'txt', id: 'cloud-id', autocomplete: 'username', placeholder: GFB.plain('Email or phone number', 'Email அல்லது போன் நம்பர்') });
+        var idIn = h('input', { type: 'text', class: 'txt', id: 'cloud-id', autocomplete: 'username', value: (window.GFB_CONFIG && window.GFB_CONFIG.backupId) || '', placeholder: GFB.plain('Email or phone number', 'Email அல்லது போன் நம்பர்') });
         var pinIn = h('input', { type: 'password', class: 'txt', id: 'cloud-pin', inputmode: 'numeric', autocomplete: 'current-password', placeholder: GFB.plain('PIN (6 or more digits)', 'PIN (6 எண்கள் அல்லது அதிகம்)') });
         var errBox = h('div', { class: 'errbox', hidden: true });
         function fail(e) { errBox.hidden = false; GFB.clear(errBox); errBox.appendChild(bi(e.message, e.ta || e.message)); }
@@ -278,6 +311,7 @@
         if (f) GFB.Backup.restoreFromFile(f);
       } });
 
+      GFB.Backup.prepareShare().catch(function () {});      // packed now, so SHARE works straight after the tap
       // ---- cloud backup (automatic) first: the most important thing
       box.appendChild(cloudCard());
 
@@ -294,7 +328,7 @@
           }).catch(UI.errorToast);
         } }, '⬇ ', bi('Download Backup File', 'காப்பு கோப்பை பதிவிறக்கு')),
         h('button', { type: 'button', class: 'btn btn-green btn-big btn-block', id: 'btn-share', onclick: function () {
-          GFB.Backup.shareJson().then(function (ok) { if (ok) { UI.toast(bi('Backup shared', 'காப்பு பகிரப்பட்டது')); GFB.refresh(); } }).catch(UI.errorToast);
+          GFB.Backup.shareJson().then(function (ok) { if (ok) setTimeout(GFB.refresh, 4000); }).catch(UI.errorToast);
         } }, '📤 ', bi('Share Backup (WhatsApp / Drive)', 'காப்பை பகிர் (WhatsApp / Drive)')),
         h('button', { type: 'button', class: 'btn btn-ghost btn-big btn-block', id: 'btn-restore', onclick: function () { fileIn.click(); } }, '♻ ', bi('Restore from Backup File', 'காப்பு கோப்பிலிருந்து மீட்டெடு')),
         fileIn,

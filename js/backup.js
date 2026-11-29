@@ -10,7 +10,7 @@
 
   var EXCLUDE_SETTINGS = { saleDraft: 1, lastBackupAt: 1, aiKey: 1, groqKey: 1, cloudAuth: 1, cloudLastAt: 1, cloudLastHash: 1, cloudLastDay: 1 };   // keys / login never go into a backup
   /** Unfinished-sale drafts ("saleDraft", "saleDraft:<customer>") and the backup date are not part of a backup. */
-  function skipSetting(key) { return !!EXCLUDE_SETTINGS[key] || String(key).indexOf('saleDraft:') === 0; }
+  function skipSetting(key) { key = String(key); return !!EXCLUDE_SETTINGS[key] || key.indexOf('saleDraft:') === 0 || key.indexOf('marketCache:') === 0; }
 
   function stamp() {
     var d = new Date();
@@ -43,19 +43,39 @@
     });
   }
 
-  /** Share with WhatsApp / Drive / email using the Android share sheet when available. */
-  function shareJson() {
+  /**
+   * Chrome allows "share" only straight after a tap. Packing the data takes a moment, so the file is
+   * packed BEFORE the tap (when BACKUP & MORE opens) and shared at once when he taps.
+   */
+  var ready = null;
+  function prepareShare() {
     return buildBackup().then(function (b) {
-      var name = 'guava-farm-backup_' + stamp() + '.json';
-      var file;
-      try { file = new File([JSON.stringify(b)], name, { type: 'application/json' }); } catch (e) { file = null; }
-      if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
-        return navigator.share({ files: [file], title: 'Guava Farm backup' }).then(function () {
-          return DB.setSetting('lastBackupAt', Date.now()).then(function () { return true; });
-        }, function (e) { if (e && e.name === 'AbortError') return false; throw e; });
-      }
-      UI.toast(bi('Sharing not available – downloading file', 'பகிர முடியவில்லை – கோப்பு பதிவிறக்கம்'), 'warn');
-      return exportJson().then(function () { return true; });
+      var name = 'guava-farm-backup_' + stamp() + '.json', text = JSON.stringify(b), file = null;
+      try { file = new File([text], name, { type: 'application/json' }); } catch (e) { file = null; }
+      ready = { file: file, name: name, text: text };
+      return ready;
+    });
+  }
+  /** Share with WhatsApp / Drive / email. If the phone refuses, the file is saved in Downloads instead. */
+  function shareJson() {
+    function fallback(why) {
+      var r = ready;
+      download(r.name, r.text, 'application/json');
+      UI.toast(bi('Saved in Downloads. To send it: WhatsApp → 📎 → Document → Downloads → ' + r.name,
+        'Downloads-இல் சேமிச்சாச்சு. அனுப்ப: WhatsApp → 📎 → Document → Downloads → ' + r.name), why ? 'warn' : 'ok');
+      return DB.setSetting('lastBackupAt', Date.now()).then(function () { return true; });
+    }
+    if (!ready) return prepareShare().then(function () { return fallback(true); });       // not packed yet: save the file
+    var f = ready.file;
+    if (!f || !navigator.share || !(navigator.canShare && navigator.canShare({ files: [f] }))) return fallback(true);
+    var p;
+    try { p = navigator.share({ files: [f], title: 'Guava Farm backup' }); } catch (e) { return fallback(true); }
+    return p.then(function () {
+      prepareShare();
+      return DB.setSetting('lastBackupAt', Date.now()).then(function () { return true; });
+    }, function (e) {
+      if (e && e.name === 'AbortError') return false;                 // he closed the share sheet
+      return fallback(true);                                         // NotAllowedError etc.: save the file instead
     });
   }
 
@@ -257,7 +277,7 @@
   }
 
   GFB.Backup = {
-    exportJson: exportJson, shareJson: shareJson, restoreFromFile: restoreFromFile, restoreObject: restoreObject, lastBackup: lastBackup,
+    exportJson: exportJson, shareJson: shareJson, prepareShare: prepareShare, restoreFromFile: restoreFromFile, restoreObject: restoreObject, lastBackup: lastBackup,
     exportCustomerCsv: exportCustomerCsv, exportRangeCsv: exportRangeCsv, buildBackup: buildBackup
   };
 })();
