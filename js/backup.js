@@ -82,13 +82,22 @@
   function lastBackup() { return DB.getSetting('lastBackupAt', null); }
 
   // ----------------------------------------------------------------- restore
+  /** Text of a backup file. A packed (gzip) file - e.g. downloaded from Cloudflare KV - is unpacked first. */
   function readFile(file) {
     return new Promise(function (resolve, reject) {
       if (file.size > 60 * 1024 * 1024) { reject(new Error('File too large / கோப்பு மிகப் பெரியது')); return; }
       var r = new FileReader();
-      r.onload = function () { resolve(String(r.result)); };
+      r.onload = function () {
+        var bytes = new Uint8Array(r.result);
+        if (bytes[0] === 0x1f && bytes[1] === 0x8b) {
+          if (typeof DecompressionStream === 'undefined') { reject(new Error('This phone cannot open packed backups. Use Chrome.')); return; }
+          new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text().then(resolve, function () { reject(new Error('Cannot unpack the file')); });
+          return;
+        }
+        resolve(new TextDecoder().decode(bytes));
+      };
       r.onerror = function () { reject(new Error('Cannot read file')); };
-      r.readAsText(file);
+      r.readAsArrayBuffer(file);
     });
   }
 

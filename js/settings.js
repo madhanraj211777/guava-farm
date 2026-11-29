@@ -305,7 +305,7 @@
       (navigator.storage && navigator.storage.persisted) ? navigator.storage.persisted() : Promise.resolve(false)
     ]).then(function (r) {
       var last = r[0], lang = r[1], demoCount = r[2], persisted = r[3];
-      var fileIn = h('input', { type: 'file', accept: '.json,application/json', hidden: true, id: 'restore-file', onchange: function () {
+      var fileIn = h('input', { type: 'file', accept: '.json,.gz,application/json,application/gzip,application/octet-stream,*/*', hidden: true, id: 'restore-file', onchange: function () {
         var f = fileIn.files && fileIn.files[0];
         fileIn.value = '';
         if (f) GFB.Backup.restoreFromFile(f);

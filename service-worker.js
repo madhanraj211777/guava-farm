@@ -16,7 +16,7 @@
  * CACHE_VERSION is stamped automatically by:  node tools/stamp-version.js
  * (run it before every deployment so phones pick up the new files).
  */
-const CACHE_VERSION = 'gfb-cc02c7c9df';
+const CACHE_VERSION = 'gfb-15196de551';
 const CACHE = CACHE_VERSION;
 const CACHE_PREFIX = 'gfb-';
 const NAV_TIMEOUT_MS = 4000;
