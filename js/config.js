@@ -13,16 +13,13 @@
  *   To remove it: set groqKey to ''.
  *   An expired key can also be replaced on the phone: BACKUP & MORE → Voice assistant → Groq key.
  *
- * firebaseApiKey + firebaseProjectId: the owner's free Firebase project for the automatic ☁ cloud backup
- *   (see README.md "Cloud backup"). A Firebase web key is meant to be public; the data is protected by the
- *   login (ID + PIN) and the Firestore rules. Leave '' to switch cloud backup off.
+ * Cloud backup: runs on the same Cloudflare site (functions/api/backup) with a KV binding named BACKUP.
+ *   Nothing to put here - see README.md "Cloud backup".
  */
 window.GFB_CONFIG = {
   geminiKey: '',   // paste your key here before deploying, or type it in the app (BACKUP & MORE)
   groqKey: '',     // paste your gsk_ key here before deploying, or type it in the app
   groqModel: 'whisper-large-v3',
-  firebaseApiKey: '',
-  firebaseProjectId: '',
   backupId: 'gmadhanraj1111@gmail.com',   // filled in for the cloud backup login (can be changed on the phone)
   ownerNameTa: 'ஞானசேகரன்',
   ownerNameEn: 'Gnanasekaran'

@@ -127,30 +127,25 @@ Clearing Chrome's data or uninstalling the app **can delete the records**. Back 
 * **CSV (for Excel):** customer page → **⬇ CSV** (one customer's account); Daily Notebook / Reports → **⬇ CSV** (records for the chosen dates + summary).
 
 
-## 6b. ☁ Cloud backup (automatic, free) – one-time setup by the son
-After this, the app saves a copy by itself whenever the phone is online (after changes, and one copy per day kept for 60 days). If the records are deleted or the phone changes, open the app, BACKUP & MORE → **Automatic cloud backup**, type the same **ID + PIN**, tap **BRING BACK FROM CLOUD**. An empty phone never overwrites a good cloud copy.
+## 6b. ☁ Cloud backup (automatic, free) – on Cloudflare
+The backup is stored in **Cloudflare Workers KV** (free plan: 1 GB, 1,000 saves a day – a farm needs about 5–10 MB and well under 300 saves a day). The small server part is `functions/api/backup/[[path]].js`.
 
-**ID** = an email (e.g. your Gmail) **or** a 10-digit phone number. The phone number is only a login name: no SMS is sent (SMS is not free). **PIN** = 6 or more digits – write it down; nobody can recover it.
+What it does: after every change (checked every 5 minutes, and when the app is closed) the phone replaces one full copy called **latest**, and keeps **one copy per day for 60 days**. If the app is installed on the home screen, Chrome may also save about once a day while the app is closed. An empty phone never overwrites a good copy.
 
-Setup (about 10 minutes, free Spark plan, no card):
-1. Open https://console.firebase.google.com → **Create project** (any name, Analytics off).
-2. **Build → Authentication → Get started → Sign-in method → Email/Password → Enable → Save.**
-3. **Build → Firestore Database → Create database** → choose a location near India (e.g. asia-south1) → *Start in production mode*.
-4. Firestore → **Rules**, replace everything with this and **Publish**:
-   ```
-   rules_version = '2';
-   service cloud.firestore {
-     match /databases/{database}/documents {
-       match /backups/{uid}/{doc=**} {
-         allow read, write: if request.auth != null && request.auth.uid == uid;
-       }
-     }
-   }
-   ```
-5. ⚙ **Project settings → General**: copy **Web API Key** and **Project ID** into `js/config.js` (`firebaseApiKey`, `firebaseProjectId`). (No "web app" registration is needed.)
-6. Run `node tools/stamp-version.js`, upload to Cloudflare, open the app → BACKUP & MORE → Automatic cloud backup → type ID + PIN → **CONNECT** → "start new". The home screen then shows **☁✔ காப்பு: இன்று**.
+Login = an **email or 10-digit phone number** + a **PIN of 6+ digits** (no SMS). The PIN is never stored, only a salted hash; after 8 wrong PINs the ID is locked for 15 minutes. Each ID sees only its own copies. **Write the PIN down – it cannot be recovered.**
 
-Each person/phone ID has its own private copy (the rules allow only the logged-in ID). Backups never contain the AI keys or the cloud login. The plain backup file (Download / Share to WhatsApp) still works as a second copy.
+**One-time setup (about 5 minutes, free, no card):**
+1. Cloudflare dashboard → **Storage & Databases → KV → Create** → name it `guava-backup`.
+2. **Workers & Pages → Create → Pages → Connect to Git** → choose GitHub → `madhanraj211777/guava-farm`.
+   Framework preset **None**, build command **empty**, build output directory **`/`** → **Save and Deploy**.
+   (The backup cannot run with drag-and-drop upload – Cloudflare only runs the `functions` folder for Git or Wrangler deployments. If your current site was made by drag-and-drop, create this new Git project; you can move your custom domain to it.)
+3. The new project → **Settings → Bindings → Add → KV namespace** → Variable name **`BACKUP`** → namespace **guava-backup** → Save.
+4. **Deployments → ⋯ → Retry deployment** (a binding works after a new deployment).
+5. Open the site on the phone → BACKUP & MORE → **☁ Automatic cloud backup**. The ID is filled in (`gmadhanraj1111@gmail.com`, change it if needed) → type a PIN → **CONNECT** → **Yes, start new**. Home then shows **☁✔ காப்பு: இன்று**.
+
+**Getting the records back** (cleared data, new phone): open the site → BACKUP & MORE → same ID + PIN → CONNECT → choose ⭐ latest (or a day) → **Add missing only**.
+
+Keys: this GitHub repository is public, so the Gemini / Groq keys are not in `js/config.js`. Type them once in the app (BACKUP & MORE → Voice assistant). They stay on that phone and are never in a backup.
 
 ## 6c. Expired keys
 * **Gemini key** – BACKUP & MORE → Voice assistant → paste the new key → SAVE & TEST (or change `geminiKey` in `js/config.js`).
@@ -205,7 +200,8 @@ js/help.js        animated how-to guides and questions & answers
 js/prices.js      TODAY'S GUAVA RATE
 js/notebook.js reports.js pending.js   extra screens under BACKUP & MORE
 js/backup.js          JSON backup/restore, CSV
-js/cloud.js           ☁ automatic cloud backup (Firebase Auth + Firestore REST, ID + PIN)
+js/cloud.js           ☁ automatic cloud backup (phone side)
+functions/api/backup  ☁ the backup server on Cloudflare Pages (Workers KV binding BACKUP)
 js/guava.js           🌳 about guava (Tamil) + 📈 market prices (data.gov.in)
 js/demo.js settings.js language.js ui.js app.js
 tools/                serve.js, stamp-version.js, make-icons.js

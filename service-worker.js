@@ -16,7 +16,7 @@
  * CACHE_VERSION is stamped automatically by:  node tools/stamp-version.js
  * (run it before every deployment so phones pick up the new files).
  */
-const CACHE_VERSION = 'gfb-a5ff4ea982';
+const CACHE_VERSION = 'gfb-4ca342e73d';
 const CACHE = CACHE_VERSION;
 const CACHE_PREFIX = 'gfb-';
 const NAV_TIMEOUT_MS = 4000;
@@ -161,6 +161,7 @@ self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
   if (new URL(req.url).origin !== self.location.origin) return;   // never touch other sites
+  if (new URL(req.url).pathname.indexOf('/api/') >= 0) return;    // backup server answers are never cached
   event.respondWith(req.mode === 'navigate' ? handleNavigation(event) : handleAsset(req));
 });
 
@@ -168,11 +169,10 @@ self.addEventListener('fetch', (event) => {
 // ☁ Background cloud backup (about once a day, even when the app is closed).
 // Chrome on Android runs "periodicsync" only for an INSTALLED app and when it decides (battery,
 // network, how often the app is used) - so this is extra safety; the app also backs up whenever it is open.
-// Same format as js/cloud.js. Reads the records directly from IndexedDB; never changes them.
+// Same format as js/cloud.js (Cloudflare KV backup). Reads the records from IndexedDB; never changes them.
 // ---------------------------------------------------------------------------------------------
 const BK_STORES = ['customers', 'sales', 'saleItems', 'payments', 'priceHistory', 'settings', 'auditLogs'];
 const BK_SKIP = { saleDraft: 1, lastBackupAt: 1, aiKey: 1, groqKey: 1, cloudAuth: 1, cloudLastAt: 1, cloudLastHash: 1, cloudLastDay: 1 };
-const BK_PART = 700 * 1024;
 
 function idb() {
   return new Promise((res, rej) => { const r = indexedDB.open('guava_farm_book'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
@@ -185,40 +185,29 @@ function idbPut(db, rec) {
 }
 function bkHash(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(16) + ':' + str.length; }
 function bkDay(ts) { const d = new Date(ts); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
-function bkB64(bytes) { let s = ''; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); return btoa(s); }
 
 async function backgroundBackup() {
-  self.window = self;
-  try { importScripts('js/config.js'); } catch (e) { return; }
-  const cfg = self.GFB_CONFIG || {};
-  if (!cfg.firebaseApiKey || !cfg.firebaseProjectId) return;
   const db = await idb();
   const all = {};
   for (const s of BK_STORES) all[s] = await idbAll(db, s);
   const set = {}; all.settings.forEach((r) => { set[r.key] = r.value; });
   const auth = set.cloudAuth;
-  if (!auth || !auth.refreshToken) return;
+  if (!auth || !auth.token) return;
   all.settings = all.settings.filter((r) => !BK_SKIP[r.key] && String(r.key).indexOf('saleDraft:') !== 0 && String(r.key).indexOf('marketCache:') !== 0);
   if (!all.customers.length) return;                                       // never overwrite a good copy with an empty phone
   const hNow = bkHash(JSON.stringify(all)), today = bkDay(Date.now());
   if (hNow === set.cloudLastHash && set.cloudLastDay === today) return;     // nothing new
-  const tok = await (await fetch('https://securetoken.googleapis.com/v1/token?key=' + encodeURIComponent(cfg.firebaseApiKey), {
-    method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'grant_type=refresh_token&refresh_token=' + encodeURIComponent(auth.refreshToken) })).json();
-  if (!tok.id_token) return;
   const json = JSON.stringify({ app: 'GuavaFarmBook', version: 1, exportedAt: new Date().toISOString(), exportedAtTs: Date.now(), stores: all });
   let bytes = new TextEncoder().encode(json), gz = false;
   if (typeof CompressionStream !== 'undefined') { bytes = new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()); gz = true; }
-  const base = 'https://firestore.googleapis.com/v1/projects/' + encodeURIComponent(cfg.firebaseProjectId) + '/databases/(default)/documents/backups/' + encodeURIComponent(auth.uid) + '/files/';
-  const put = (name, fields) => fetch(base + encodeURIComponent(name), { method: 'PATCH', headers: { Authorization: 'Bearer ' + tok.id_token, 'Content-Type': 'application/json' }, body: JSON.stringify({ fields }) })
-    .then((r) => { if (!r.ok) throw new Error('cloud ' + r.status); });
-  const parts = Math.max(1, Math.ceil(bytes.length / BK_PART)), now = Date.now();
+  const meta = JSON.stringify({ gz, customers: all.customers.length, sales: all.sales.length, payments: all.payments.length });
   const names = ['latest']; if (set.cloudLastDay !== today) names.push('day-' + today);
   for (const name of names) {
-    for (let i = 1; i < parts; i++) await put(name + '-p' + i, { data: { bytesValue: bkB64(bytes.subarray(i * BK_PART, (i + 1) * BK_PART)) } });
-    await put(name, { data: { bytesValue: bkB64(bytes.subarray(0, BK_PART)) }, parts: { integerValue: String(parts) }, gz: { booleanValue: gz },
-      savedAt: { integerValue: String(now) }, customers: { integerValue: String(all.customers.length) }, sales: { integerValue: String(all.sales.length) },
-      payments: { integerValue: String(all.payments.length) }, device: { stringValue: 'background' } });
+    const r = await fetch(new URL('api/backup/save?name=' + name, self.registration.scope).href, {
+      method: 'PUT', headers: { Authorization: 'Bearer ' + auth.token, 'X-Meta': meta, 'Content-Type': 'application/octet-stream' }, body: bytes, cache: 'no-store' });
+    if (!r.ok) return;
   }
+  const now = Date.now();
   await idbPut(db, { key: 'cloudLastHash', value: hNow });
   await idbPut(db, { key: 'cloudLastDay', value: today });
   await idbPut(db, { key: 'cloudLastAt', value: now });

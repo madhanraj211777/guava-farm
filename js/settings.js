@@ -177,12 +177,12 @@
     function paint() {
       GFB.clear(card);
       card.appendChild(h('h3', null, '☁ ', bi('Automatic cloud backup', 'தானியங்கி மேக காப்பு')));
-      if (!C.ready()) {
-        card.appendChild(h('div', { class: 'warn-box' }, '⚙ ', bi('Not set up yet. One-time free setup by the son: see README.md, section "Cloud backup" (Firebase project, then firebaseApiKey + firebaseProjectId in js/config.js).',
-          'இன்னும் அமைக்கவில்லை. மகன் ஒருமுறை அமைக்கணும் (README.md → "Cloud backup").')));
-        return;
-      }
       C.status().then(function (s) {
+        if (!s.ready) {
+          card.appendChild(h('div', { class: 'warn-box', id: 'cloud-notready' }, '⚙ ', bi('Not set up yet on this website. One-time free setup in Cloudflare (README.md, "Cloud backup"): deploy from GitHub and add a KV binding named BACKUP.' + (navigator.onLine === false ? ' (No internet now.)' : ''),
+            'இந்த இணையதளத்தில் இன்னும் அமைக்கவில்லை. Cloudflare-இல் ஒருமுறை அமைக்கணும் (README.md → "Cloud backup").' + (navigator.onLine === false ? ' (இப்போ இணையம் இல்லை.)' : ''))));
+          return;
+        }
         if (s.auth) {
           card.appendChild(h('div', { class: 'backup-status ok', id: 'cloud-status' }, '✅ ', bi('Connected as ' + s.auth.id + '. Saves by itself when online.', s.auth.id + ' உடன் இணைந்துள்ளது. இணையம் இருக்கும்போது தானா சேமிக்கும்.'),
             h('br'), bi('Last cloud copy', 'கடைசி மேக காப்பு'), ': ', h('b', { id: 'cloud-last' }, s.lastAt ? Core.formatDate(Core.localDate(s.lastAt)) + ' ' + Core.formatTime(s.lastAt) : '—'),
@@ -215,9 +215,9 @@
               return C.backupNow(true).then(function () { UI.toast(bi('First cloud copy saved ✔', 'முதல் மேக காப்பு சேமிக்கப்பட்டது ✔')); });
             });
           }).then(paint, function (e) {
-            if (e.code === 'login' && !create) {
+            if (e.code === 'noacct' && !create) {
               UI.confirm({ title: bi('Start a new cloud backup with this ID?', 'இந்த ID-க்கு புது மேக காப்பு தொடங்கவா?'),
-                body: h('p', null, bi('If this ID already has a backup, the PIN is wrong - press NO and type the right PIN.', 'இந்த ID-க்கு ஏற்கனவே காப்பு இருந்தா PIN தவறு - "இல்லை" தொட்டு சரியான PIN போடுங்க.')),
+                body: h('p', null, bi('No backup exists for this ID yet. Write the PIN down safely - it cannot be recovered.', 'இந்த ID-க்கு இன்னும் காப்பு இல்லை. PIN-ஐ எழுதி பத்திரமா வைங்க - மறந்தா திரும்ப கிடைக்காது.')),
                 yesLabel: bi('Yes, start new', 'ஆமா, புதுசா'), noLabel: bi('No', 'இல்லை') }).then(function (ok) { if (ok) go(true); else fail(e); });
               return;
             }

@@ -105,7 +105,7 @@
       words: ['காப்பு', 'backup', 'பேக்கப்', 'restore', 'cloud', 'மேகம்', 'போன் மாத்', 'அழிஞ்சு', 'அழிந்த', 'delete', 'திரும்ப வர', 'திரும்ப கொண்டு'],
       steps: [
         { ta: 'முகப்பில் கீழே "காப்பு & மற்றவை" தொடுங்க.', en: 'Tap BACKUP & MORE.', scene: { title: 'முகப்பு', rows: [['🏷', 'இன்றைய விலை', "TODAY'S RATE", 'plain'], ['💾', 'காப்பு & மற்றவை', 'BACKUP', 'cust']], tap: 1 } },
-        { ta: '"தானியங்கி மேக காப்பு"-வில் Email அல்லது போன் நம்பர், ரகசிய PIN போட்டு "இணை" தொடுங்க. ஒருமுறை போதும்.', en: 'Cloud backup: email or phone + PIN, CONNECT. Once.', scene: { title: '☁ மேக காப்பு', rows: [['📧', 'Email / போன் நம்பர்', 'ID', 'input'], ['🔒', 'PIN ••••••', 'PIN', 'input'], ['☁', 'இணை', 'CONNECT', 'yes']], tap: 2 } },
+        { ta: '"தானியங்கி மேக காப்பு"-வில் Email அல்லது போன் நம்பர், ரகசிய PIN போட்டு "இணை" தொடுங்க. ஒருமுறை போதும். PIN-ஐ எழுதி வைங்க.', en: 'Cloud backup: email or phone + PIN, CONNECT. Once.', scene: { title: '☁ மேக காப்பு', rows: [['📧', 'Email / போன் நம்பர்', 'ID', 'input'], ['🔒', 'PIN ••••••', 'PIN', 'input'], ['☁', 'இணை', 'CONNECT', 'yes']], tap: 2 } },
         { ta: 'அதுக்கு பிறகு இணையம் இருக்கும்போது ஆப் தானா தினமும் காப்பு வைக்கும். நீங்க எதுவும் செய்ய வேண்டாம்.', en: 'Then it saves by itself every day when online.', scene: { title: '☁ மேக காப்பு', q: '✅ இணைந்துள்ளது. கடைசி காப்பு: இன்று', rows: [['☁', 'இப்போ மேகத்தில் சேமி', 'SAVE NOW', 'plain']] } },
         { ta: 'போன் மாத்தினா அல்லது கணக்கு அழிஞ்சா: அதே ID, PIN போட்டு "மேகத்திலிருந்து திரும்ப எடு" தொடுங்க. எல்லாம் திரும்ப வரும்.', en: 'New phone / deleted: same ID + PIN → BRING BACK.', scene: { title: '☁ மேக காப்பு', rows: [['♻', 'மேகத்திலிருந்து திரும்ப எடு', 'BRING BACK', 'yes']], tap: 0, done: true } }
       ] }
