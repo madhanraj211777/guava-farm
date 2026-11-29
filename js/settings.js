@@ -179,7 +179,7 @@
       card.appendChild(h('h3', null, '☁ ', bi('Automatic cloud backup', 'தானியங்கி மேக காப்பு')));
       C.status().then(function (s) {
         if (!s.ready) {
-          card.appendChild(h('div', { class: 'warn-box', id: 'cloud-notready' }, '⚙ ', bi('Not set up yet on this website. One-time free setup in Cloudflare (README.md, "Cloud backup"): deploy from GitHub and add a KV binding named BACKUP.' + (navigator.onLine === false ? ' (No internet now.)' : ''),
+          card.appendChild(h('div', { class: 'warn-box', id: 'cloud-notready' }, '⚙ ', bi('Not set up yet. One-time free setup in Cloudflare (README.md, "Cloud backup"): a site connected to GitHub gets it with a KV binding named BACKUP; a site uploaded by drag-and-drop needs the backup Worker and its address in js/config.js (backupUrl).' + (navigator.onLine === false ? ' (No internet now.)' : ''),
             'இந்த இணையதளத்தில் இன்னும் அமைக்கவில்லை. Cloudflare-இல் ஒருமுறை அமைக்கணும் (README.md → "Cloud backup").' + (navigator.onLine === false ? ' (இப்போ இணையம் இல்லை.)' : ''))));
           return;
         }

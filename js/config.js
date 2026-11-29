@@ -20,6 +20,9 @@ window.GFB_CONFIG = {
   geminiKey: '',   // paste your key here before deploying, or type it in the app (BACKUP & MORE)
   groqKey: '',     // paste your gsk_ key here before deploying, or type it in the app
   groqModel: 'whisper-large-v3',
+  // ☁ Only for a site uploaded by drag-and-drop: the address of the backup Worker
+  // (cloudflare-worker/backup-worker.js), e.g. 'https://guava-backup.yourname.workers.dev'. Leave '' for a Git-connected site.
+  backupUrl: '',
   backupId: 'gmadhanraj1111@gmail.com',   // filled in for the cloud backup login (can be changed on the phone)
   ownerNameTa: 'ஞானசேகரன்',
   ownerNameEn: 'Gnanasekaran'

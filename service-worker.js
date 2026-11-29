@@ -16,7 +16,7 @@
  * CACHE_VERSION is stamped automatically by:  node tools/stamp-version.js
  * (run it before every deployment so phones pick up the new files).
  */
-const CACHE_VERSION = 'gfb-4ca342e73d';
+const CACHE_VERSION = 'gfb-25369f314c';
 const CACHE = CACHE_VERSION;
 const CACHE_PREFIX = 'gfb-';
 const NAV_TIMEOUT_MS = 4000;
@@ -186,7 +186,13 @@ function idbPut(db, rec) {
 function bkHash(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(16) + ':' + str.length; }
 function bkDay(ts) { const d = new Date(ts); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
 
+function backupBase() {
+  try { self.window = self; importScripts('js/config.js'); } catch (e) { /* use the site's own address */ }
+  const u = String((self.GFB_CONFIG && self.GFB_CONFIG.backupUrl) || '').trim();
+  return u ? u.replace(/\/*$/, '/') : new URL('api/backup/', self.registration.scope).href;
+}
 async function backgroundBackup() {
+  const base = backupBase();
   const db = await idb();
   const all = {};
   for (const s of BK_STORES) all[s] = await idbAll(db, s);
@@ -203,7 +209,7 @@ async function backgroundBackup() {
   const meta = JSON.stringify({ gz, customers: all.customers.length, sales: all.sales.length, payments: all.payments.length });
   const names = ['latest']; if (set.cloudLastDay !== today) names.push('day-' + today);
   for (const name of names) {
-    const r = await fetch(new URL('api/backup/save?name=' + name, self.registration.scope).href, {
+    const r = await fetch(base + 'save?name=' + name, {
       method: 'PUT', headers: { Authorization: 'Bearer ' + auth.token, 'X-Meta': meta, 'Content-Type': 'application/octet-stream' }, body: bytes, cache: 'no-store' });
     if (!r.ok) return;
   }

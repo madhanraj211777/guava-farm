@@ -12,7 +12,13 @@
   var GFB = window.GFB = window.GFB || {};
   var DB = GFB.DB, Core = GFB.Core;
 
-  var CHECK_MS = 5 * 60000, API = 'api/backup/';
+  var CHECK_MS = 5 * 60000;
+  /** Where the backup server is: the site's own /api/backup/ (Git deploy), or a separate Worker (drag-and-drop site). */
+  function apiBase() {
+    var u = String((window.GFB_CONFIG && window.GFB_CONFIG.backupUrl) || '').trim();
+    if (!u) return new URL('api/backup/', document.baseURI).href;
+    return u.replace(/\/*$/, '/');
+  }
   var available = null;           // null = not checked yet, true / false after the first check
 
   function err(code, en, ta) { var e = new Error(en); e.code = code; e.ta = ta; return e; }
@@ -40,7 +46,7 @@
     var p = opts.auth === false ? Promise.resolve(null) : getAuth();
     return p.then(function (a) {
       if (opts.auth !== false) { if (!a || !a.token) throw err('nologin', 'Not connected', TA.nologin); headers.Authorization = 'Bearer ' + a.token; }
-      return fetch(new URL(API + path, document.baseURI).href, { method: method, headers: headers, body: opts.json ? JSON.stringify(opts.json) : opts.body, cache: 'no-store' });
+      return fetch(apiBase() + path, { method: method, headers: headers, body: opts.json ? JSON.stringify(opts.json) : opts.body, cache: 'no-store' });
     }).then(function (r) {
       if (opts.raw && r.ok) return r;
       return r.text().then(function (t) {

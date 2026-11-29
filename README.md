@@ -143,6 +143,15 @@ Login = an **email or 10-digit phone number** + a **PIN of 6+ digits** (no SMS).
 4. **Deployments → ⋯ → Retry deployment** (a binding works after a new deployment).
 5. Open the site on the phone → BACKUP & MORE → **☁ Automatic cloud backup**. The ID is filled in (`gmadhanraj1111@gmail.com`, change it if needed) → type a PIN → **CONNECT** → **Yes, start new**. Home then shows **☁✔ காப்பு: இன்று**.
 
+**If your site is made by uploading the folder (drag-and-drop)** – use a separate backup Worker instead of steps 2–4:
+1. KV namespace `guava-backup` (step 1 above).
+2. **Workers & Pages → Create → Worker** ("Start with Hello World") → name `guava-backup` → **Deploy**.
+3. **Edit code** → delete everything → paste the whole file `cloudflare-worker/backup-worker.js` → **Deploy**.
+4. The Worker → **Settings → Bindings → Add → KV namespace** → Variable name **`BACKUP`** → `guava-backup` → **Deploy**.
+5. Copy the Worker address (`https://guava-backup.<your-name>.workers.dev`). Opening it in Chrome shows `{"ok":true}`.
+6. In your folder, `js/config.js` → `backupUrl: 'https://guava-backup.<your-name>.workers.dev',` → save → upload the folder to your Pages site again.
+7. Step 5 above (connect with ID + PIN on the phone).
+
 **Getting the records back** (cleared data, new phone): open the site → BACKUP & MORE → same ID + PIN → CONNECT → choose ⭐ latest (or a day) → **Add missing only**.
 
 Keys: this GitHub repository is public, so the Gemini / Groq keys are not in `js/config.js`. Type them once in the app (BACKUP & MORE → Voice assistant). They stay on that phone and are never in a backup.
@@ -202,6 +211,7 @@ js/notebook.js reports.js pending.js   extra screens under BACKUP & MORE
 js/backup.js          JSON backup/restore, CSV
 js/cloud.js           ☁ automatic cloud backup (phone side)
 functions/api/backup  ☁ the backup server on Cloudflare Pages (Workers KV binding BACKUP)
+cloudflare-worker/    ☁ the same backup server as a stand-alone Worker, for a drag-and-drop site (set backupUrl)
 js/guava.js           🌳 about guava (Tamil) + 📈 market prices (data.gov.in)
 js/demo.js settings.js language.js ui.js app.js
 tools/                serve.js, stamp-version.js, make-icons.js
