@@ -22,7 +22,7 @@ window.GFB_CONFIG = {
   groqModel: 'whisper-large-v3',
   // ☁ Only for a site uploaded by drag-and-drop: the address of the backup Worker
   // (cloudflare-worker/backup-worker.js), e.g. 'https://guava-backup.yourname.workers.dev'. Leave '' for a Git-connected site.
-  backupUrl: '',
+  backupUrl: 'https://guava-backup.gmadhanraj1111.workers.dev',
   backupId: 'gmadhanraj1111@gmail.com',   // filled in for the cloud backup login (can be changed on the phone)
   ownerNameTa: 'ஞானசேகரன்',
   ownerNameEn: 'Gnanasekaran'
