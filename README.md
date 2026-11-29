@@ -128,7 +128,7 @@ Clearing Chrome's data or uninstalling the app **can delete the records**. Back 
 
 
 ## 6b. ☁ Cloud backup (automatic, free) – on Cloudflare
-The backup is stored in **Cloudflare Workers KV** (free plan: 1 GB, 1,000 saves a day – a farm needs about 5–10 MB and well under 300 saves a day). The small server part is `functions/api/backup/[[path]].js`.
+The backup is stored in **Cloudflare Workers KV** (free plan: 1 GB, 1,000 saves a day – a farm needs about 5–10 MB and well under 300 saves a day). The server part is `cloudflare-worker/backup-worker.js` (a separate Worker; set its address as `backupUrl` in `js/config.js`).
 
 What it does: after every change (checked every 5 minutes, and when the app is closed) the phone replaces one full copy called **latest**, and keeps **one copy per day for 60 days**. If the app is installed on the home screen, Chrome may also save about once a day while the app is closed. An empty phone never overwrites a good copy.
 
@@ -210,8 +210,10 @@ js/prices.js      TODAY'S GUAVA RATE
 js/notebook.js reports.js pending.js   extra screens under BACKUP & MORE
 js/backup.js          JSON backup/restore, CSV
 js/cloud.js           ☁ automatic cloud backup (phone side)
-functions/api/backup  ☁ the backup server on Cloudflare Pages (Workers KV binding BACKUP)
-cloudflare-worker/    ☁ the same backup server as a stand-alone Worker, for a drag-and-drop site (set backupUrl)
+cloudflare-worker/    ☁ the backup server as a stand-alone Worker (paste in Cloudflare, KV binding BACKUP, set backupUrl).
+                      pages-function/ holds the same code as a Pages Function, only for a Git-connected Pages site
+                      (rename to functions/api/backup/[[path]].js there). It is NOT in the site folder because an uploaded
+                      Workers site refuses a functions folder ("Pages functions are not supported").
 js/guava.js           🌳 about guava (Tamil) + 📈 market prices (data.gov.in)
 js/demo.js settings.js language.js ui.js app.js
 tools/                serve.js, stamp-version.js, make-icons.js
