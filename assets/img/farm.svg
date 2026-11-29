@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 150" role="img" aria-label="Guava farm">
+  <rect width="360" height="150" fill="#fff6dc"/>
+  <circle cx="306" cy="34" r="20" fill="#ffd54f"/>
+  <path d="M0 96C50 70 100 78 150 90C210 104 270 70 360 88V150H0Z" fill="#c5e1a5"/>
+  <path d="M0 112C60 92 120 104 180 112C240 120 300 100 360 108V150H0Z" fill="#9ccc65"/>
+  <path d="M0 132C70 118 140 128 200 130C260 132 310 122 360 128V150H0Z" fill="#66bb6a"/>
+  <g>
+    <rect x="84" y="74" width="12" height="44" rx="4" fill="#6d4c41"/>
+    <circle cx="90" cy="62" r="30" fill="#2e7d32"/><circle cx="66" cy="76" r="22" fill="#388e3c"/><circle cx="114" cy="76" r="22" fill="#388e3c"/><circle cx="90" cy="46" r="20" fill="#43a047"/>
+    <circle cx="70" cy="70" r="7" fill="#e53935"/><circle cx="108" cy="82" r="7" fill="#e53935"/>
+    <circle cx="92" cy="56" r="7" fill="#f4f8d4" stroke="#9aac4b" stroke-width="1.5"/><circle cx="118" cy="64" r="7" fill="#f4f8d4" stroke="#9aac4b" stroke-width="1.5"/>
+  </g>
+  <g>
+    <rect x="246" y="92" width="9" height="30" rx="3" fill="#6d4c41"/>
+    <circle cx="250" cy="84" r="22" fill="#2e7d32"/><circle cx="234" cy="94" r="15" fill="#388e3c"/><circle cx="268" cy="94" r="15" fill="#388e3c"/>
+    <circle cx="240" cy="90" r="5.5" fill="#e53935"/><circle cx="262" cy="86" r="5.5" fill="#f4f8d4" stroke="#9aac4b" stroke-width="1.5"/>
+  </g>
+  <g fill="#e53935"><ellipse cx="170" cy="138" rx="9" ry="8"/></g>
+  <g fill="#f4f8d4" stroke="#9aac4b" stroke-width="1.5"><ellipse cx="192" cy="141" rx="9" ry="8"/></g>
+  <path d="M166 131l5-4 4 5" fill="#2e7d32"/><path d="M188 134l5-4 4 5" fill="#2e7d32"/>
+</svg>

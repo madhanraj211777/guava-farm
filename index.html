@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://generativelanguage.googleapis.com https://api.groq.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com; media-src 'self' blob: data: https://translate.google.com https://translate.googleapis.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <meta name="theme-color" content="#1b7f3b">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Guava Farm">
+  <meta name="description" content="Guava Farm (என் கொய்யா தோட்டம்) - offline sales and customer account book">
+  <title>Guava Farm · என் கொய்யா தோட்டம்</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="assets/icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/icons/icon-192.png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="lang-both">
+  <div id="offline-bar" class="offline-bar" hidden>📴 No internet – app works offline / இணையம் இல்லை – ஆப் வேலை செய்யும்</div>
+
+  <header class="app-header" id="app-header">
+    <button id="hdr-back" class="hdr-btn hdr-back" type="button" aria-label="BACK / பின் செல்ல" hidden><span class="arrow">◀</span><span class="bi"><span class="ta" lang="ta">பின் செல்ல</span><span class="en" lang="en">BACK</span></span></button>
+    <div id="hdr-title" class="hdr-title"></div>
+    <button id="hdr-home" class="hdr-btn" type="button" aria-label="HOME / முகப்பு" hidden><span class="bi"><span class="ta" lang="ta">முகப்பு</span><span class="en" lang="en">HOME</span></span></button>
+  </header>
+
+  <main id="view" class="view" aria-live="polite">
+    <div class="boot-screen" id="boot-screen">
+      <img src="assets/img/farm.svg" alt="" width="360" height="150">
+      <div class="boot-ta" lang="ta">என் கொய்யா தோட்டம்</div>
+      <div class="boot-en" lang="en">Guava Farm</div>
+      <div class="boot-msg">ஏற்றுகிறது... / Loading...</div>
+    </div>
+    <noscript>JavaScript is required / JavaScript தேவை</noscript>
+  </main>
+
+  <div id="toast-root" class="toast-root"></div>
+  <div id="modal-root"></div>
+
+  <script src="js/core.js"></script>
+  <script src="js/db.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/language.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/home.js"></script>
+  <script src="js/customers.js"></script>
+  <script src="js/prices.js"></script>
+  <script src="js/flow.js"></script>
+  <script src="js/edit.js"></script>
+  <script src="js/voice-core.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/ai.js"></script>
+  <script src="js/voice.js"></script>
+  <script src="js/wizard.js"></script>
+  <script src="js/help.js"></script>
+  <script src="js/chat.js"></script>
+  <script src="js/history.js"></script>
+  <script src="js/reports.js"></script>
+  <script src="js/notebook.js"></script>
+  <script src="js/pending.js"></script>
+  <script src="js/backup.js"></script>
+  <script src="js/cloud.js"></script>
+  <script src="js/demo.js"></script>
+  <script src="js/settings.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

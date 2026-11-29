@@ -1,0 +1,5 @@
+# Cloudflare Pages: always re-check the service worker and manifest so updates reach the phone.
+/service-worker.js
+  Cache-Control: no-cache
+/manifest.json
+  Cache-Control: no-cache
